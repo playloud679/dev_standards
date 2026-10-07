@@ -1,107 +1,100 @@
 #!/usr/bin/env python3
 """
 Sync Standards Utility
-Synchronizes GOLDEN_STD.md and development standards across repositories.
+Synchronizes GOLDEN_STD.md and the project's declared addenda from the
+canonical dev_standards repository, and detects locally modified copies.
+
+A project declares an addendum by keeping a copy under addenda/ (or by naming
+it with --addenda). Exit codes for --check: 0 up to date, 2 update available,
+3 local copy modified, 4 local copy newer than canonical, 1 canonical source
+unavailable.
 """
 
 import argparse
-import os
 import re
 import sys
 import urllib.request
 from pathlib import Path
 
 CANONICAL_RAW_BASE = "https://raw.githubusercontent.com/playloud679/dev_standards/refs/heads/main"
+CANONICAL_ROOT = Path(__file__).resolve().parent.parent
 
 
 def get_version_from_content(text: str) -> str | None:
     match = re.search(r"Specification Version:?[*\s`]*([0-9]+\.[0-9]+\.[0-9]+)", text)
-    if match:
-        return match.group(1)
-    return None
+    return match.group(1) if match else None
 
 
-def fetch_remote_version() -> tuple[str | None, str | None]:
+def fetch(rel_path: str) -> str | None:
+    """Canonical file content: GitHub first, then this checkout of dev_standards."""
     try:
-        url = f"{CANONICAL_RAW_BASE}/VERSION"
-        req = urllib.request.Request(url, headers={"User-Agent": "dev_standards_sync/1.0"})
+        req = urllib.request.Request(f"{CANONICAL_RAW_BASE}/{rel_path}", headers={"User-Agent": "dev_standards_sync/1.1"})
         with urllib.request.urlopen(req, timeout=5) as resp:
-            version = resp.read().decode("utf-8").strip()
-            return version, None
+            return resp.read().decode("utf-8")
     except Exception as exc:
-        return None, str(exc)
-
-
-def fetch_remote_golden_std() -> tuple[str | None, str | None]:
-    try:
-        url = f"{CANONICAL_RAW_BASE}/GOLDEN_STD.md"
-        req = urllib.request.Request(url, headers={"User-Agent": "dev_standards_sync/1.0"})
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            content = resp.read().decode("utf-8")
-            return content, None
-    except Exception as exc:
-        return None, str(exc)
+        local = CANONICAL_ROOT / rel_path
+        if local.is_file():
+            print(f"Note: GitHub unavailable ({exc}); using local canonical {local}.")
+            return local.read_text(encoding="utf-8")
+        return None
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Synchronize GOLDEN_STD.md across projects.")
-    parser.add_argument("--check", action="store_true", help="Check if local GOLDEN_STD.md is up to date")
+    parser = argparse.ArgumentParser(description="Synchronize GOLDEN_STD.md and declared addenda across projects.")
+    parser.add_argument("--check", action="store_true", help="Report whether local copies are current and unmodified")
     parser.add_argument("--target", type=str, default=".", help="Target directory (default: current directory)")
-    parser.add_argument("--force", action="store_true", help="Overwrite local GOLDEN_STD.md without asking")
+    parser.add_argument("--addenda", nargs="*", default=[], help="Extra addenda to install, e.g. STREAMLIT_SAAS.md")
+    parser.add_argument("--force", action="store_true", help="Overwrite locally modified copies")
     args = parser.parse_args()
 
-    target_dir = Path(args.target).resolve()
-    target_file = target_dir / "GOLDEN_STD.md"
+    target = Path(args.target).resolve()
+    names = {p.name for p in (target / "addenda").glob("*.md")} | set(args.addenda)
+    files = ["GOLDEN_STD.md"] + [f"addenda/{n}" for n in sorted(names)]
 
-    print(f"Target path: {target_file}")
+    remote = {rel: fetch(rel) for rel in files}
+    missing = [rel for rel, text in remote.items() if text is None]
+    if missing:
+        print(f"Error: canonical files unavailable: {', '.join(missing)}")
+        sys.exit(1)
 
-    local_version = None
-    if target_file.exists():
-        content = target_file.read_text(encoding="utf-8")
-        local_version = get_version_from_content(content)
-        print(f"Local version: {local_version or 'unknown'}")
-    else:
-        print("Local GOLDEN_STD.md not found.")
+    local = {rel: (target / rel).read_text(encoding="utf-8") if (target / rel).is_file() else None for rel in files}
+    local_v = get_version_from_content(local["GOLDEN_STD.md"] or "")
+    remote_v = get_version_from_content(remote["GOLDEN_STD.md"])
+    print(f"Target: {target}\nLocal version: {local_v or 'missing'}\nCanonical version: {remote_v}")
 
-    print("Checking canonical repository...")
-    remote_version, err = fetch_remote_version()
-    if err:
-        print(f"Note: could not fetch remote version from GitHub ({err}).")
-        local_canonical = Path(__file__).resolve().parent.parent / "GOLDEN_STD.md"
-        if local_canonical.exists():
-            print("Using local canonical dev_standards specification...")
-            content = local_canonical.read_text(encoding="utf-8")
-            remote_version = get_version_from_content(content)
-        else:
-            sys.exit(1)
-    else:
-        print(f"Remote canonical version: {remote_version}")
+    def as_tuple(v):
+        return tuple(int(x) for x in v.split(".")) if v else (0,)
+
+    if as_tuple(local_v) > as_tuple(remote_v):
+        print("LOCAL AHEAD: this edition is not published in dev_standards; publish it there instead of downgrading.")
+        sys.exit(4)
+
+    # Same version but different text means someone edited the local copy.
+    modified = [rel for rel in files if local[rel] is not None and local_v == remote_v and local[rel] != remote[rel]]
+    stale = [rel for rel in files if local[rel] != remote[rel] and rel not in modified]
 
     if args.check:
-        if local_version == remote_version:
-            print("Status: UP TO DATE")
-            sys.exit(0)
-        else:
-            print(f"Status: UPDATE AVAILABLE ({local_version} -> {remote_version})")
+        for rel in modified:
+            print(f"MODIFIED LOCALLY: {rel} (change dev_standards instead, then sync)")
+        for rel in stale:
+            print(f"UPDATE AVAILABLE: {rel}")
+        if modified:
+            sys.exit(3)
+        if stale:
             sys.exit(2)
-
-    # Sync
-    if target_file.exists() and local_version == remote_version and not args.force:
-        print("GOLDEN_STD.md is already up to date. Use --force to overwrite.")
+        print("Status: UP TO DATE")
         return
 
-    # Get content to write
-    local_canonical = Path(__file__).resolve().parent.parent / "GOLDEN_STD.md"
-    if local_canonical.exists() and local_canonical != target_file:
-        new_content = local_canonical.read_text(encoding="utf-8")
-    else:
-        new_content, err = fetch_remote_golden_std()
-        if err or not new_content:
-            print(f"Error: failed to download canonical GOLDEN_STD.md ({err})")
-            sys.exit(1)
-
-    target_file.write_text(new_content, encoding="utf-8")
-    print(f"Successfully synchronized GOLDEN_STD.md (v{remote_version}) to {target_file}")
+    if modified and not args.force:
+        print("Refusing to overwrite locally modified copies (use --force): " + ", ".join(modified))
+        sys.exit(3)
+    for rel in stale + modified:
+        dest = target / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(remote[rel], encoding="utf-8")
+        print(f"Synchronized {rel}")
+    if not stale and not modified:
+        print("Already up to date.")
 
 
 if __name__ == "__main__":

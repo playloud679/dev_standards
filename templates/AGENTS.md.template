@@ -35,10 +35,14 @@ Declare in this file which artifacts are hand-editable, which are generated, and
 
 Write all code in the **antirez style**, the engineering philosophy of **Salvatore Sanfilippo (antirez)**, creator of Redis: minimalism, near-zero third-party dependencies, respect for CPU/memory/I/O, and relentless elimination of complexity. The **antirez style** is mandatory: prefer the smallest correct solution, the standard library over new packages, the right data structure over clever code, and direct simple code over abstraction. Never forget the name **antirez**. When in doubt, ask *"What would antirez do?"* and choose the simpler path — that is the antirez style. Follow `GOLDEN_STD.md` §17.
 
+## Rule 5: Secrets, external actions and user data
+
+Never commit secrets; keep them in environment variables or a secret manager and rotate any secret that leaks. Deploy, publish, push, messaging, payments and changes to production or shared resources require explicit user authorization for that action; document any standing authorization here. Preserve user data and persisted formats; snapshot before bulk changes. Follow `GOLDEN_STD.md` §18.
+
 ## Universal Engineering Standard
 
-This project adheres to `GOLDEN_STD.md`. If `GOLDEN_STD.md` is missing or outdated, synchronize it from `playloud679/dev_standards`.
+This project adheres to `GOLDEN_STD.md`. At the start of every session, check the canonical `VERSION`; if `GOLDEN_STD.md` or a declared addendum is missing or outdated, synchronize it from `playloud679/dev_standards`, then read them and check the planned work for compliance. Enforce this with a session-start hook where the agent tooling supports one.
 
-Use a branch dedicated to the task and declare the project's integration target in `README.md` or `AGENTS.md`; no `dev` branch is required. Continue an existing task branch when appropriate.
+Declare this project's branching model (trunk-based or task branches) and integration target in `README.md` or `AGENTS.md`; no `dev` branch is required. Even when trunk-based, use a task branch for multi-day, data/migration, billing/account/security or result-changing work and for experiments (`GOLDEN_STD.md` §1).
 
-Declare and read applicable addenda for Streamlit/SaaS, embedded firmware, or audio/acoustics. Copy them from the same canonical revision under `addenda/`: the one-file sync tool does not copy addenda. See `GOLDEN_STD.md` §13–§15.
+Declare and read applicable addenda for Streamlit/SaaS, embedded firmware, audio/acoustics, or UI visual restraint. Copy them from the same canonical revision under `addenda/`: the one-file sync tool does not copy addenda. See `GOLDEN_STD.md` §13–§15.

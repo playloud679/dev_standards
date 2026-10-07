@@ -2,6 +2,22 @@
 
 All notable changes to the development standards specification and tooling are documented in this file.
 
+## [1.6.0] - 2026-10-07
+
+### Added
+- Secrets, External Actions & User Data (§18): no committed secrets and rotation on leak; explicit per-action authorization for deploy, publish, push, messaging, payments and shared/production changes; preservation of user data and persisted formats. Added to the done definition and as Rule 5 of the `AGENTS.md` template.
+- UI Visual Restraint addendum (`addenda/UI_VISUAL_RESTRAINT.md`): one accent reserved for primary action, focus, selection and data; one neutral gray token ramp; no gradients, glows, pulsing animations, hover lift or backdrop blur; quiet calls to action and copy; a usable phone first screen with fully collapsing drawers; browser-based visual verification and a grep-able regression scan. Referenced from §15, the README and the `AGENTS.md` template.
+
+### Changed
+- Branching (§1): a dedicated branch per change is no longer mandatory. Projects declare a trunk-based or task-branch model; task branches remain required for multi-day, data/migration, billing/account/security and result-changing work and for experiments. Updated the `AGENTS.md` template.
+- `scripts/sync_standards.py` now synchronizes the project's addenda, refuses to downgrade a newer local edition, and detects locally edited copies at the same version (exit codes 0/2/3/4).
+- §11 no longer names another agent's edit tools; §0 accepts an explicit non-default documentation layout.
+- The sync check is now mandatory at the start of every session (previously "new major task"): synchronize the core and declared addenda when the canonical version is newer, read them, and check the planned work for compliance. Projects should enforce it with a session-start hook; local edits to the standard are not a substitute for canonical changes.
+- Synchronized the specification header, identifier, revision history, `VERSION`, and README badge to `1.6.0`.
+
+### Validation
+- `git diff --check` passed; checked the new addendum links and `1.6.0` references with `grep`; exercised `sync_standards.py` on an empty target (exit 2 → sync → exit 0), a locally edited addendum (exit 3, overwrite refused) and a newer local edition (exit 4). Application tests were not run because this patch changes documentation only.
+
 ## [1.5.0] - 2026-09-29
 
 ### Added
