@@ -2,6 +2,18 @@
 
 All notable changes to the development standards specification and tooling are documented in this file.
 
+## [1.7.0] - 2026-10-23
+
+### Added
+- Stable UI rule (§3): the interface is never redrawn or resized needlessly. An interaction reruns only what it changes; selection never changes the geometry of charts, tables or panels; details live in contextual windows (tooltips, popovers, dialogs) rather than inline panels that appear and disappear; only actions that leave the view rerun the whole app.
+- Streamlit & SaaS addendum §4 (`STD-ADD-STREAMLIT-V1.1`): fragments per interactive region, no `st.rerun()` inside a fragment after a selection, `on_click` + `st.rerun()` for exits, reserved geometry, and browser verification of selection at supported viewports.
+
+### Changed
+- Synchronized the specification header, identifier, revision history, `VERSION`, and README badge to `1.7.0`.
+
+### Validation
+- `git diff --check` passed; checked the `1.7.0` references with `grep`. Application tests were not run because this patch changes documentation only.
+
 ## [1.6.0] - 2026-10-07
 
 ### Added

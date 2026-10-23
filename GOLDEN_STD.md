@@ -1,10 +1,10 @@
 # GOLDEN_STD.md - Universal Development & AI Agent Contract
 
-**Specification Version:** `1.6.0`
+**Specification Version:** `1.7.0`
 
-**Last Updated:** `2026-10-07`
+**Last Updated:** `2026-10-23`
 
-**Standard Identifier:** `STD-AGY-DEV-CONTRACT-V1.6.0`
+**Standard Identifier:** `STD-AGY-DEV-CONTRACT-V1.7.0`
 
 **Central Canonical Repository:** `https://github.com/playloud679/dev_standards`
 
@@ -70,6 +70,7 @@ Prefer boundaries that match the project's behavior and architecture; avoid arbi
 
 | Version | Date | Author / Context | Changes / Additions |
 |---|---|---|---|
+| `1.7.0` | 2026-10-23 | Core Engineering | Added the Stable UI rule (§3): the interface is never redrawn or resized by an interaction that does not change it; selection is shown in place or in contextual windows, never in panels that shift the layout; a change reruns only the part it affects. Streamlit mechanics are in the Streamlit & SaaS addendum (§4). |
 | `1.6.0` | 2026-10-07 | Core Engineering | Made the sync check mandatory at every session start, with addenda sync, a compliance read and a recommendation to enforce it with tooling; added the UI Visual Restraint addendum (§15); made per-change branches optional with project-declared trunk-based or task-branch models (§1); added Secrets, External Actions & User Data (§18); made edit-tool rules agent-neutral (§11) and accepted explicit non-default doc layouts (§0); `sync_standards.py` now syncs addenda and detects locally modified copies. |
 | `1.5.0` | 2026-09-29 | Core Engineering | Added the antirez Style (§17): mandatory minimalism, near-zero dependencies, efficiency, and zero complexity, inspired by Salvatore Sanfilippo (antirez), creator of Redis. |
 | `1.4.0` | 2026-09-15 | Core Engineering | Added Source of Truth & Generated Artifacts (§16): declare sources of truth, never overwrite hand-edited generated artifacts, snapshot before modifying and verify after, drift report before authorized regeneration. |
@@ -167,6 +168,13 @@ Include not selected -> related parameters hidden
 ```
 
 Keep persistent application state separate from transient UI actions to avoid collisions. Framework-specific patterns belong in the [Streamlit & SaaS addendum](addenda/STREAMLIT_SAAS.md).
+
+Stable UI rule: **the interface is never redrawn or resized needlessly.** This is a priority, not polish.
+
+- An interaction rebuilds only the part it changes; a click, selection, tab or chart switch must not recompose the page, the sidebar or unrelated panels, and must not move the user's scroll position.
+- Geometry is fixed by the layout, not by the state: selecting 1, 2 or N items never resizes a chart, table or panel, and never adds or removes a block that pushes the content.
+- Show a selection in place (highlight, ring, check) and let the user read details in contextual windows (tooltips, popovers, dialogs) instead of an inline panel that appears and disappears.
+- Only an action that leaves the current view (navigation, a new run, a changed input of the computation) may rerun the whole application.
 
 Primary/base controls must not be hidden in an `Advanced` section. Use `Advanced` only for rare, dangerous, or expert-only controls.
 
