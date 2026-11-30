@@ -1,6 +1,6 @@
 # Development Standards & AI Agent Engineering Guide
 
-[![Version](https://img.shields.io/badge/version-1.7.0-blue.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-1.8.0-blue.svg)](VERSION)
 [![Standard](https://img.shields.io/badge/standard-GOLDEN__STD-gold.svg)](GOLDEN_STD.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 

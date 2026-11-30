@@ -2,6 +2,19 @@
 
 All notable changes to the development standards specification and tooling are documented in this file.
 
+## [1.8.0] - 2026-11-30
+
+### Added
+- Page Usability rule (§3): no page scrolls in its default or working state at the supported viewports (including the owner's real window); elastic areas take the space actually left, measured and idempotent, with a static fallback; an action gives feedback within about half a second and shows live output in place of what it replaces; starting or ending a run never makes content vanish, jump or go blank; verification by a click-to-result timeline, unused-space check and every user role.
+- Streamlit & SaaS addendum §5 (`STD-ADD-STREAMLIT-V1.2`): feedback first and one fixed slot for the run; stale elements (element containers only) and scoping leftover-hiding CSS to a current live element; no widget removal to make room; no empty handoff render; a measuring fit script evaluated in the parent page with a `ResizeObserver`; the caption's hanging 1rem margin; local guest checks via `--secrets.files`.
+- UI Visual Restraint addendum §3 (`STD-ADD-UI-RESTRAINT-V1.1`): one-line notes with tooltips and one-line onboarding tips on working screens.
+
+### Changed
+- Synchronized the specification header, identifier, revision history, `VERSION`, and README badge to `1.8.0`.
+
+### Validation
+- `git diff --check` passed; checked the `1.8.0` references with `grep`. Application tests were not run because this patch changes documentation only.
+
 ## [1.7.0] - 2026-10-23
 
 ### Added

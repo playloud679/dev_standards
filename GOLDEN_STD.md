@@ -1,10 +1,10 @@
 # GOLDEN_STD.md - Universal Development & AI Agent Contract
 
-**Specification Version:** `1.7.0`
+**Specification Version:** `1.8.0`
 
-**Last Updated:** `2026-10-23`
+**Last Updated:** `2026-11-30`
 
-**Standard Identifier:** `STD-AGY-DEV-CONTRACT-V1.7.0`
+**Standard Identifier:** `STD-AGY-DEV-CONTRACT-V1.8.0`
 
 **Central Canonical Repository:** `https://github.com/playloud679/dev_standards`
 
@@ -70,6 +70,7 @@ Prefer boundaries that match the project's behavior and architecture; avoid arbi
 
 | Version | Date | Author / Context | Changes / Additions |
 |---|---|---|---|
+| `1.8.0` | 2026-11-30 | Core Engineering | Added the Page Usability rule (§3): no page scrolls in its default or working state at the supported viewports; elastic areas take the space actually left, measured; an action gives feedback at once and shows live output in place; starting or ending a run never makes content vanish, jump or go blank; verification by a click-to-result timeline at the owner's real viewport. Streamlit mechanics in the Streamlit & SaaS addendum (§5); one-line notes in the UI Visual Restraint addendum (§3). |
 | `1.7.0` | 2026-10-23 | Core Engineering | Added the Stable UI rule (§3): the interface is never redrawn or resized by an interaction that does not change it; selection is shown in place or in contextual windows, never in panels that shift the layout; a change reruns only the part it affects. Streamlit mechanics are in the Streamlit & SaaS addendum (§4). |
 | `1.6.0` | 2026-10-07 | Core Engineering | Made the sync check mandatory at every session start, with addenda sync, a compliance read and a recommendation to enforce it with tooling; added the UI Visual Restraint addendum (§15); made per-change branches optional with project-declared trunk-based or task-branch models (§1); added Secrets, External Actions & User Data (§18); made edit-tool rules agent-neutral (§11) and accepted explicit non-default doc layouts (§0); `sync_standards.py` now syncs addenda and detects locally modified copies. |
 | `1.5.0` | 2026-09-29 | Core Engineering | Added the antirez Style (§17): mandatory minimalism, near-zero dependencies, efficiency, and zero complexity, inspired by Salvatore Sanfilippo (antirez), creator of Redis. |
@@ -175,6 +176,14 @@ Stable UI rule: **the interface is never redrawn or resized needlessly.** This i
 - Geometry is fixed by the layout, not by the state: selecting 1, 2 or N items never resizes a chart, table or panel, and never adds or removes a block that pushes the content.
 - Show a selection in place (highlight, ring, check) and let the user read details in contextual windows (tooltips, popovers, dialogs) instead of an inline panel that appears and disappears.
 - Only an action that leaves the current view (navigation, a new run, a changed input of the computation) may rerun the whole application.
+
+Page Usability rule: **pages do not scroll, actions answer at once, and nothing vanishes or jumps.**
+
+- No page scrolls in its default or working state (idle, while a long run works, on its results) at the supported viewports, including the owner's real window. What does not fit goes to tabs, popovers or tooltips; elastic areas (charts, tables) give up height.
+- Size elastic areas from the space actually left, measured in the page, not from a fixed offset that assumes what sits above them: optional notes, notices, tips and wrapped lines vary. Keep a static fallback, and make the measurement idempotent (computed from what surrounds the area, so applying it again changes nothing).
+- An action answers at once: visible feedback (progress, disabled state) within about half a second. A long run shows its live output in the place of what it replaces (the same slot), in view, never below the old content.
+- Starting or ending a run must not make content vanish, jump or go blank. Do not remove elements to make room (size the elastic area instead); keep the old view on screen until the new one replaces it; never insert an empty intermediate render.
+- Verify in a real browser with a timeline from the click to the result: time to first feedback, to live output and to the result; visible elements and the positions of anchor controls throughout. A "does not scroll" check must also measure the unused space under the content, and every user role that sees a different page (guest, signed in, admin) is checked.
 
 Primary/base controls must not be hidden in an `Advanced` section. Use `Advanced` only for rare, dangerous, or expert-only controls.
 
