@@ -1,6 +1,6 @@
 # Audio DSP & Acoustic Test Benches Standard
 
-**Specification Addendum:** `STD-ADD-ACOUSTICS-V1.0`
+**Specification Addendum:** `STD-ADD-ACOUSTICS-V1.1`
 
 Guidelines and invariants for acoustic simulation engines, Thiele/Small parameter extraction, impedance analyzers, loudspeaker modeling, and audio acquisition pipelines.
 
@@ -60,3 +60,15 @@ All simulation models and parameter extractors must respect electroacoustic phys
    - Add leading and trailing latency cushions (e.g. $\ge 0.5\text{ s}$) around acquisition to prevent truncating chirp boundaries.
    - Log-swept sine signals require post-sweep recording time ($\ge 0.5\text{ s}$) to capture room/system latency tails without truncating high frequencies at 20 kHz.
    - Prefer tracking coherent demodulation / channel-ratio analysis over naive global FFTs.
+
+---
+
+## 4. Physics-First Optimization
+
+Engineering software delivers the maximum performance the physics allows, and its limits are physical.
+
+1. **Physical limits, enforced**: constraints come from physics (cone excursion against Xmax, port air speed against the chuffing limit of the actual flare, displacement and duct geometry that fit the enclosure, amplifier and thermal power). They are hard limits in every optimization strategy, never down-weighted penalties that a strategy can ignore.
+2. **No arbitrary defaults**: preference thresholds without a physical basis (a fixed group delay, an extra safety margin on a physical limit) are off by default or clearly labelled; the default policy uses the physical limit with only the margin its uncertainty justifies.
+3. **Maximum within the limits**: the optimizer searches the whole buildable space (for example the flare profiles that make a duct fit) before giving up extension; reported results are the best design that satisfies every physical limit, or the closest one with the broken limit named.
+4. **One criterion per quantity**: the optimizer, the sizing helpers, the warnings, the exports and the API apply the same limit and formula for the same physical quantity (same air speed, same flare, same displacement rule). A check that judges with a different limit than the one used to size produces false warnings and is a defect.
+5. **Measured impact**: before changing a physical criterion or default, measure its effect on a representative sample (how many designs change and by how much) and report it; protect installed clients as in the core No Dead Parameters rule.

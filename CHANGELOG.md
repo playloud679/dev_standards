@@ -2,6 +2,19 @@
 
 All notable changes to the development standards specification and tooling are documented in this file.
 
+## [1.9.0] - 2026-12-03
+
+### Added
+- No Dead Parameters rule (§3): every control a user can change acts, in every case; a control that cannot act is hidden or disabled with its reason; computations rerun and caches invalidate on their complete input set, never a hand-maintained subset; a limit is enforced in every mode or labelled as a preference, and the closest result names the broken limit; replaced or ignored typed values say so; a rerun never resets a user-set value; verification by a control sweep per mode and variant; installed clients keep a changed meaning only behind an explicit opt-in.
+- Done Definition (§12): every control touched by a change acts in every mode.
+- Audio DSP & Acoustics addendum §4 (`STD-ADD-ACOUSTICS-V1.1`): physics-first optimization — physical limits enforced in every strategy, no arbitrary preference defaults, maximum performance within the limits, one criterion per physical quantity across optimizer, sizing, warnings, exports and API, measured impact before changing a criterion.
+
+### Changed
+- Synchronized the specification header, identifier, revision history, `VERSION`, and README badge to `1.9.0`.
+
+### Validation
+- `git diff --check` passed; checked the `1.9.0` references with `grep`. Application tests were not run because this patch changes documentation only.
+
 ## [1.8.0] - 2026-11-30
 
 ### Added
